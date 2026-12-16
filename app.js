@@ -6,12 +6,19 @@ let db, state, tickHandle, showAll = false;
 const $ = id => document.getElementById(id);
 const now = () => Date.now();
 const sideName = s => s === "left" ? "Left" : "Right";
-const fmtTime = ms => new Date(ms).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+const fmtTime = ms => new Date(ms).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
 const fmtDate = ms => new Date(ms).toLocaleDateString([], {weekday:"short",day:"numeric",month:"short",year:"numeric"});
 const fmtDuration = ms => {
   const mins = Math.max(0, Math.round(ms/60000));
   if (mins < 60) return `${mins}m`;
   return `${Math.floor(mins/60)}h ${mins%60}m`;
+};
+// Live timers show elapsed time as total minutes and seconds (MM:SS).
+const fmtClockDuration = ms => {
+  const total = Math.max(0, Math.floor(ms/1000));
+  const m = String(Math.floor(total/60)).padStart(2,"0");
+  const s = String(total%60).padStart(2,"0");
+  return `${m}:${s}`;
 };
 const elapsed = (a,b) => Math.max(0,b-a);
 function openDB(){
@@ -85,7 +92,7 @@ function render(){
   const active=state.active, current=activeSegment();
   $("app-status").textContent=active?"Feeding active":"Ready";
   $("live-dot").classList.toggle("active",!!active);
-  $("session-timer").textContent=active?fmtDuration(now()-active.start):"00:00";
+  $("session-timer").textContent=active?fmtClockDuration(now()-active.start):"00:00";
   $("session-caption").textContent=active?`Started ${fmtTime(active.start)} · ${current?sideName(current.side)+" active":"Paused"}`:"No feeding in progress";
   for(const side of ["left","right"]){
     const isActive=current?.side===side;
@@ -95,7 +102,7 @@ function render(){
     btn.classList.toggle("active",!!isActive);
     btn.setAttribute("aria-pressed",String(!!isActive));
     $(side+"-state").textContent=isActive?"Currently feeding":used.length?"Used in this session":"Tap to start";
-    $(side+"-time").textContent=used.length?fmtDuration(total):"";
+    $(side+"-time").textContent=used.length?fmtClockDuration(total):"";
   }
   $("complete-button").disabled=!active;
   $("discard-button").classList.toggle("hidden",!active);
@@ -140,7 +147,7 @@ function toast(msg){
 }
 function localInput(ms){
   const d=new Date(ms),pad=n=>String(n).padStart(2,"0");
-  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 }
 function parseInput(v){return new Date(v).getTime();}
 function openEdit(id){
@@ -151,8 +158,8 @@ function openEdit(id){
     const box=document.createElement("div");box.className="segment-edit";box.dataset.index=i;
     const title=document.createElement("strong");title.textContent=`${sideName(s.side)} breast · interval ${i+1}`;
     const side=document.createElement("select");side.innerHTML='<option value="left">Left</option><option value="right">Right</option>';side.value=s.side;side.className="segment-side";
-    const start=document.createElement("input");start.type="datetime-local";start.value=localInput(s.start);start.className="segment-start";
-    const end=document.createElement("input");end.type="datetime-local";end.value=localInput(s.end);end.className="segment-end";
+    const start=document.createElement("input");start.type="datetime-local";start.step="1";start.value=localInput(s.start);start.className="segment-start";
+    const end=document.createElement("input");end.type="datetime-local";end.step="1";end.value=localInput(s.end);end.className="segment-end";
     box.append(title,side,start,end);holder.append(box);
   });
   $("edit-dialog").showModal();
@@ -189,7 +196,7 @@ function exportJSON(){
 function exportCSV(){
   const rows=[["Session date","Session start","Session end","Session duration minutes","Breast","Breast start","Breast end","Breast duration minutes"]];
   for(const f of [...state.feeds].sort((a,b)=>a.start-b.start)){
-    for(const s of f.segments||[])rows.push([new Date(f.start).toLocaleDateString(),new Date(f.start).toLocaleTimeString(),new Date(f.end).toLocaleTimeString(),(feedDuration(f)/60000).toFixed(1),s.side,new Date(s.start).toLocaleTimeString(),new Date(s.end).toLocaleTimeString(),(segmentDuration(s)/60000).toFixed(1)]);
+    for(const s of f.segments||[])rows.push([new Date(f.start).toLocaleDateString(),fmtTime(f.start),fmtTime(f.end),(feedDuration(f)/60000).toFixed(1),s.side,fmtTime(s.start),fmtTime(s.end),(segmentDuration(s)/60000).toFixed(1)]);
   }
   const csv=rows.map(r=>r.map(v=>`"${String(v).replaceAll('"','""')}"`).join(",")).join("\r\n");
   download(`feeding-tracker-history-${new Date().toISOString().slice(0,10)}.csv`,csv,"text/csv;charset=utf-8");

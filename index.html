@@ -38,7 +38,7 @@
         <h2>Current feeding</h2>
         <span class="live-dot" id="live-dot"></span>
       </div>
-      <div class="timer" id="session-timer">00:00</div>
+      <div class="timer" id="session-timer">00:00:00</div>
       <div class="muted small" id="session-caption">No feeding in progress</div>
       <div class="breast-grid">
         <button class="breast-button" id="left-button" type="button" aria-pressed="false">
@@ -105,8 +105,8 @@
     <form method="dialog" id="edit-form">
       <div class="dialog-head"><h2>Edit feeding</h2><button class="icon-button" value="cancel" aria-label="Close">×</button></div>
       <input type="hidden" id="edit-id">
-      <label>Date and start time<input id="edit-start" type="datetime-local" required></label>
-      <label>End time<input id="edit-end" type="datetime-local" required></label>
+      <label>Date and start time<input id="edit-start" type="datetime-local" step="1" required></label>
+      <label>End time<input id="edit-end" type="datetime-local" step="1" required></label>
       <div id="edit-segments"></div>
       <p class="muted tiny">Edit individual breast intervals below. Intervals are kept in chronological order.</p>
       <div class="dialog-actions">
