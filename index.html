@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101713">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Feeding Tracker">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>Feeding Tracker</title>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">YOUR LITTLE ONE'S ROUTINE</div>
+        <h1>Feeding tracker</h1>
+      </div>
+      <span class="status-pill" id="app-status">Ready</span>
+    </header>
+
+    <section class="recommend-card">
+      <div class="eyebrow">RECOMMENDED START</div>
+      <div class="recommend-line">
+        <div>
+          <div class="recommend-side" id="recommended-side">LEFT</div>
+          <div class="muted small" id="recommend-reason">Based on your last completed feed</div>
+        </div>
+        <span class="recommend-icon">↗</span>
+      </div>
+    </section>
+
+    <section class="panel session-panel">
+      <div class="section-heading">
+        <h2>Current feeding</h2>
+        <span class="live-dot" id="live-dot"></span>
+      </div>
+      <div class="timer" id="session-timer">00:00</div>
+      <div class="muted small" id="session-caption">No feeding in progress</div>
+      <div class="breast-grid">
+        <button class="breast-button" id="left-button" type="button" aria-pressed="false">
+          <span class="breast-name">LEFT</span>
+          <span class="breast-state" id="left-state">Tap to start</span>
+          <span class="breast-time" id="left-time"></span>
+        </button>
+        <button class="breast-button" id="right-button" type="button" aria-pressed="false">
+          <span class="breast-name">RIGHT</span>
+          <span class="breast-state" id="right-state">Tap to start</span>
+          <span class="breast-time" id="right-time"></span>
+        </button>
+      </div>
+      <p class="hint" id="switch-hint">Tap a side to start. Tap the other side to switch.</p>
+      <button class="complete-button" id="complete-button" type="button" disabled>Complete feeding</button>
+      <button class="quiet-button hidden" id="discard-button" type="button">Discard this unfinished feed</button>
+    </section>
+
+    <section class="stats-grid">
+      <article class="stat-card">
+        <div class="eyebrow">TODAY'S FEEDS</div>
+        <div class="stat-value" id="today-count">0</div>
+        <div class="muted small">completed sessions</div>
+      </article>
+      <article class="stat-card">
+        <div class="eyebrow">TODAY'S FEEDING</div>
+        <div class="stat-value" id="today-duration">0m</div>
+        <div class="muted small">active breast time</div>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading">
+        <h2>History</h2>
+        <button class="text-button" id="show-all-button" type="button">View all</button>
+      </div>
+      <div id="history-list" class="history-list"></div>
+      <div id="history-empty" class="empty-state">Completed feeds will appear here.</div>
+    </section>
+
+    <section class="panel totals-panel">
+      <h2>Breast totals</h2>
+      <div class="total-row"><span>Left</span><strong id="left-total">0m</strong></div>
+      <div class="bar-track"><div class="bar-fill left-fill" id="left-bar"></div></div>
+      <div class="total-row"><span>Right</span><strong id="right-total">0m</strong></div>
+      <div class="bar-track"><div class="bar-fill right-fill" id="right-bar"></div></div>
+      <div class="muted tiny">Totals are for all saved completed feeds.</div>
+    </section>
+
+    <section class="panel tools-panel">
+      <h2>Data & settings</h2>
+      <p class="muted small">Your feeding history is saved on this iPhone in this browser. Export backups regularly.</p>
+      <div class="tool-grid">
+        <button class="secondary-button" id="export-json" type="button">Export backup</button>
+        <button class="secondary-button" id="export-csv" type="button">Export CSV</button>
+        <label class="secondary-button import-label">Restore backup<input id="import-file" type="file" accept=".json,application/json"></label>
+      </div>
+      <div class="muted tiny" id="storage-note">Stored locally on this device.</div>
+    </section>
+    <footer>Made for calmer, simpler feeding records.</footer>
+  </main>
+
+  <dialog id="edit-dialog">
+    <form method="dialog" id="edit-form">
+      <div class="dialog-head"><h2>Edit feeding</h2><button class="icon-button" value="cancel" aria-label="Close">×</button></div>
+      <input type="hidden" id="edit-id">
+      <label>Date and start time<input id="edit-start" type="datetime-local" required></label>
+      <label>End time<input id="edit-end" type="datetime-local" required></label>
+      <div id="edit-segments"></div>
+      <p class="muted tiny">Edit individual breast intervals below. Intervals are kept in chronological order.</p>
+      <div class="dialog-actions">
+        <button class="danger-button" id="delete-feed" type="button">Delete feed</button>
+        <button class="complete-button compact" id="save-edit" type="button">Save changes</button>
+      </div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
