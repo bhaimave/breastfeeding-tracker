@@ -65,3 +65,59 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(3px)}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#e5f5e9;color:#102217;padding:11px 16px;border-radius:30px;font-size:12px;font-weight:750;transition:.2s;box-shadow:0 5px 25px #0008;white-space:nowrap;z-index:10}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media(min-width:600px){.app{padding-top:32px}.topbar{margin-bottom:25px}}
+
+/* Pause control and saved appearance preferences */
+.pause-button{width:100%;border:1px solid var(--green);border-radius:12px;background:var(--panel2);color:var(--text);font-weight:800;padding:14px 12px;font-size:14px;margin:0 0 9px}
+.pause-button:disabled{opacity:.4}
+.settings-grid{display:grid;gap:10px;margin:14px 0}
+.setting-row{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:var(--text)}
+.setting-row select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px 12px;min-width:145px}
+.setting-row input{width:20px;height:20px;accent-color:var(--green)}
+body[data-theme="blue"]{color-scheme:light;--bg:#edf6fb;--panel:#ffffff;--panel2:#dceefa;--line:#c3dce9;--text:#233e50;--muted:#617d8e;--green:#75b9df;--green2:#dceefa}
+body[data-theme="blue"] .recommend-card{background:linear-gradient(135deg,#c6e5f6,#e5f3fb);border-color:#a8d2e8;color:#24465c}
+body[data-theme="blue"] .recommend-card .eyebrow{color:#557b92}
+body[data-theme="blue"] .recommend-icon,body[data-theme="blue"] .breast-time,body[data-theme="blue"] .history-side,body[data-theme="blue"] .history-item button{color:#397ca4}
+body[data-theme="blue"] .breast-button{border-color:#bdd9e8}
+body[data-theme="blue"] .breast-button.active{background:#c5e5f6;border-color:#65a9d0;box-shadow:inset 0 0 0 1px #65a9d0}
+body[data-theme="blue"] .complete-button{color:#16394e}
+body[data-theme="blue"] .status-pill{background:#d9edf8;color:#356783;border-color:#b8d9e9}
+body[data-theme="blue"] .history-item{background:#f1f8fc;border-color:#d3e6f0}
+body[data-theme="blue"] .bar-track{background:#d5e6ef}
+body[data-theme="blue"] .bar-fill{background:#69afd6}
+body[data-theme="blue"] .right-fill{background:#9bcde7}
+body[data-theme="blue"] .secondary-button{background:#e4f1f8;border-color:#c3dce9;color:#29495d}
+body[data-theme="blue"] dialog{background:#fff;color:#233e50;border-color:#c3dce9}
+body[data-theme="blue"] #edit-form input[type=datetime-local],body[data-theme="blue"] .segment-edit input{background:#f4f9fc;color:#233e50;border-color:#c3dce9}
+body[data-theme="blue"] .segment-edit{background:#e4f1f8}
+body[data-theme="lilac"]{color-scheme:light;--bg:#f5f0fa;--panel:#fff;--panel2:#eee5f6;--line:#dacbe8;--text:#443653;--muted:#81718e;--green:#aa8acb;--green2:#eee5f6}
+body[data-theme="lilac"] .recommend-card{background:linear-gradient(135deg,#e4d5f2,#f2eafa);border-color:#d0b9e5;color:#4d3c60}
+body[data-theme="lilac"] .recommend-card .eyebrow{color:#78618e}
+body[data-theme="lilac"] .recommend-icon,body[data-theme="lilac"] .breast-time,body[data-theme="lilac"] .history-side,body[data-theme="lilac"] .history-item button{color:#8462a7}
+body[data-theme="lilac"] .breast-button{border-color:#d9c9e7}
+body[data-theme="lilac"] .breast-button.active{background:#e4d5f2;border-color:#a987ca;box-shadow:inset 0 0 0 1px #a987ca}
+body[data-theme="lilac"] .complete-button{color:#38264b}
+body[data-theme="lilac"] .status-pill{background:#eee5f6;color:#71568e;border-color:#dacbe8}
+body[data-theme="lilac"] .history-item{background:#f7f3fa;border-color:#e5d9ef}
+body[data-theme="lilac"] .bar-track{background:#e7ddec}
+body[data-theme="lilac"] .bar-fill{background:#a987ca}
+body[data-theme="lilac"] .right-fill{background:#c2a8dc}
+body[data-theme="lilac"] .secondary-button{background:#f0e8f6;border-color:#dacbe8;color:#4d3c60}
+body[data-theme="lilac"] dialog{background:#fff;color:#443653;border-color:#dacbe8}
+body[data-theme="lilac"] #edit-form input[type=datetime-local],body[data-theme="lilac"] .segment-edit input{background:#faf7fc;color:#443653;border-color:#dacbe8}
+body[data-theme="lilac"] .segment-edit{background:#f0e8f6}
+body[data-theme="yellow"]{color-scheme:light;--bg:#fbf7e9;--panel:#fffdf6;--panel2:#f8efcf;--line:#eadcae;--text:#51472d;--muted:#8b7b53;--green:#d6b85e;--green2:#f8efcf}
+body[data-theme="yellow"] .recommend-card{background:linear-gradient(135deg,#f5e6ad,#fff5d7);border-color:#e8d58d;color:#5b4c27}
+body[data-theme="yellow"] .recommend-card .eyebrow{color:#86713a}
+body[data-theme="yellow"] .recommend-icon,body[data-theme="yellow"] .breast-time,body[data-theme="yellow"] .history-side,body[data-theme="yellow"] .history-item button{color:#90752d}
+body[data-theme="yellow"] .breast-button{border-color:#e8dcae}
+body[data-theme="yellow"] .breast-button.active{background:#f5e8b9;border-color:#d0b052;box-shadow:inset 0 0 0 1px #d0b052}
+body[data-theme="yellow"] .complete-button{color:#51401a}
+body[data-theme="yellow"] .status-pill{background:#f7efcf;color:#7b652b;border-color:#eadcae}
+body[data-theme="yellow"] .history-item{background:#fffaf0;border-color:#eee3c2}
+body[data-theme="yellow"] .bar-track{background:#eee4c6}
+body[data-theme="yellow"] .bar-fill{background:#d0b052}
+body[data-theme="yellow"] .right-fill{background:#e2ca7e}
+body[data-theme="yellow"] .secondary-button{background:#f8f0d8;border-color:#eadcae;color:#51472d}
+body[data-theme="yellow"] dialog{background:#fffdf6;color:#51472d;border-color:#eadcae}
+body[data-theme="yellow"] #edit-form input[type=datetime-local],body[data-theme="yellow"] .segment-edit input{background:#fffaf0;color:#51472d;border-color:#eadcae}
+body[data-theme="yellow"] .segment-edit{background:#f8f0d8}

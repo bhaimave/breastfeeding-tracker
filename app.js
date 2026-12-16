@@ -31,7 +31,7 @@ function openDB(){
 function readState(){
   return new Promise((resolve,reject)=>{
     const req=db.transaction(STORE,"readonly").objectStore(STORE).get(STATE_KEY);
-    req.onsuccess=()=>resolve(req.result||{feeds:[],active:null});
+    req.onsuccess=()=>resolve(req.result||{feeds:[],active:null,prefs:{theme:"green",showTimer:true}});
     req.onerror=()=>reject(req.error);
   });
 }
@@ -43,6 +43,10 @@ function saveState(){
   });
 }
 function activeSegment(){return state.active?.segments.find(x=>x.end===null)||null;}
+function prefs(){return state.prefs||(state.prefs={theme:"green",showTimer:true});}
+function activeElapsed(feed,at=now()){
+  return (feed?.segments||[]).reduce((sum,s)=>sum+segmentDuration(s,at),0);
+}
 function recommendation(){
   const completed=state.feeds.filter(f=>f.completed && f.segments?.length).sort((a,b)=>b.end-a.end);
   if(!completed.length)return {side:"left",reason:"Default starting side — change it any time"};
@@ -56,14 +60,31 @@ function recommendation(){
 function startOrSwitch(side){
   const t=now();
   if(!state.active){
-    state.active={id:crypto.randomUUID(),start:t,end:null,segments:[{side,start:t,end:null}]};
+    state.active={id:crypto.randomUUID(),start:t,end:null,currentSide:side,paused:false,segments:[{side,start:t,end:null}]};
   }else{
     const current=activeSegment();
     if(current?.side===side)return;
     if(current)current.end=t;
     state.active.segments.push({side,start:t,end:null});
+    state.active.currentSide=side;
+    state.active.paused=false;
   }
   saveState().then(render);
+}
+async function togglePause(){
+  if(!state.active)return;
+  const t=now();
+  if(state.active.paused){
+    const side=state.active.currentSide||state.active.segments.at(-1)?.side||"left";
+    state.active.segments.push({side,start:t,end:null});
+    state.active.paused=false;
+  }else{
+    const current=activeSegment();
+    if(current)current.end=t;
+    state.active.currentSide=current?.side||state.active.currentSide||"left";
+    state.active.paused=true;
+  }
+  await saveState();render();
 }
 async function completeFeed(){
   if(!state.active)return;
@@ -89,11 +110,14 @@ function render(){
   const rec=recommendation();
   $("recommended-side").textContent=rec.side.toUpperCase();
   $("recommend-reason").textContent=rec.reason;
-  const active=state.active, current=activeSegment();
-  $("app-status").textContent=active?"Feeding active":"Ready";
-  $("live-dot").classList.toggle("active",!!active);
-  $("session-timer").textContent=active?fmtClockDuration(now()-active.start):"00:00";
-  $("session-caption").textContent=active?`Started ${fmtTime(active.start)} · ${current?sideName(current.side)+" active":"Paused"}`:"No feeding in progress";
+  const active=state.active, current=activeSegment(), p=prefs();
+  document.body.dataset.theme=p.theme||"green";
+  $("app-status").textContent=!active?"Ready":active.paused?"Paused":"Feeding active";
+  $("live-dot").classList.toggle("active",!!active&&!active.paused);
+  $("session-timer").classList.toggle("hidden",!p.showTimer);
+  $("session-timer").textContent=active?fmtClockDuration(activeElapsed(active)):"00:00";
+  const displayedSide=current?.side||active?.currentSide;
+  $("session-caption").textContent=active?`Started ${fmtTime(active.start)} · ${active.paused?"Paused on "+sideName(displayedSide):sideName(displayedSide)+" active"}`:"No feeding in progress";
   for(const side of ["left","right"]){
     const isActive=current?.side===side;
     const used=active?.segments.filter(s=>s.side===side)||[];
@@ -105,8 +129,13 @@ function render(){
     $(side+"-time").textContent=used.length?fmtClockDuration(total):"";
   }
   $("complete-button").disabled=!active;
+  $("pause-button").disabled=!active;
+  $("pause-button").textContent=active?.paused?"Resume feeding":"Pause feeding";
+  $("pause-button").classList.toggle("hidden",!active);
   $("discard-button").classList.toggle("hidden",!active);
-  $("switch-hint").textContent=active?"Tap the other breast to switch. The current side will be timed automatically.":"Tap the recommended side, or choose either breast to start.";
+  $("switch-hint").textContent=active?.paused?"Paused. Tap either breast to resume on that side, or use Resume feeding to continue the current side.":active?"Tap the other breast to switch. The current side will be timed automatically.":"Tap the recommended side, or choose either breast to start.";
+  $("show-timer-setting").checked=!!p.showTimer;
+  $("theme-setting").value=p.theme||"green";
   renderStats();renderHistory();
 }
 function renderStats(){
@@ -206,7 +235,7 @@ async function importJSON(file){
     const data=JSON.parse(await file.text());
     if(data.format!=="feeding-tracker-backup"||!Array.isArray(data.feeds))throw Error("This doesn't look like a tracker backup.");
     if(!confirm(`Restore ${data.feeds.length} saved feeding sessions? This will replace the history currently on this iPhone.`))return;
-    state={feeds:data.feeds,active:data.active||null};
+    state={feeds:data.feeds,active:data.active||null,prefs:state.prefs||{theme:"green",showTimer:true}};
     await saveState();render();toast("Backup restored");
   }catch(e){alert(e.message||"Could not read that backup.");}
 }
@@ -214,6 +243,9 @@ function wire(){
   $("left-button").addEventListener("click",()=>startOrSwitch("left"));
   $("right-button").addEventListener("click",()=>startOrSwitch("right"));
   $("complete-button").addEventListener("click",completeFeed);
+  $("pause-button").addEventListener("click",togglePause);
+  $("show-timer-setting").addEventListener("change",async e=>{prefs().showTimer=e.target.checked;await saveState();render();});
+  $("theme-setting").addEventListener("change",async e=>{prefs().theme=e.target.value;await saveState();render();});
   $("discard-button").addEventListener("click",discardActive);
   $("show-all-button").addEventListener("click",()=>{showAll=!showAll;renderHistory();});
   $("export-json").addEventListener("click",exportJSON);
@@ -224,10 +256,10 @@ function wire(){
 }
 async function init(){
   try{
-    db=await openDB();state=await readState();
+    db=await openDB();state=await readState();if(!state.prefs)state.prefs={theme:"green",showTimer:true};
     wire();render();
     tickHandle=setInterval(()=>{if(state.active)render();},1000);
-    if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});
+    if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(()=>{});
   }catch(e){$("storage-note").textContent="Local storage could not be opened. Please use Safari and try again.";console.error(e);}
 }
 init();
